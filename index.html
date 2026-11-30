@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gleichungs-Parcours – Hobby Horsing am Schloss</title>
-<link rel="stylesheet" href="basis.css?v=20261130b">
-<link rel="stylesheet" href="parcours.css?v=20261130b">
+<link rel="stylesheet" href="basis.css?v=20261130c">
+<link rel="stylesheet" href="parcours.css?v=20261130c">
 </head>
 <body>
 <main>
@@ -68,9 +68,9 @@
 <span class="credit">Idee nach dem <a href="https://manuelhuebschle.codeberg.page/binom%20hobby%20horsing.html" target="_blank" rel="noopener">Binom-Parcours</a> von Manuel Hübschle</span></footer>
 </main>
 
-<script src="aufgaben.js?v=20261130b"></script>
-<script src="parcours.js?v=20261130b"></script>
-<script src="szenen.js?v=20261130b"></script>
+<script src="aufgaben.js?v=20261130c"></script>
+<script src="parcours.js?v=20261130c"></script>
+<script src="szenen.js?v=20261130c"></script>
 <script>
 "use strict";
 const SKEY = 'gleichparcours.stand';
@@ -187,7 +187,7 @@ let T = null;
 function starteTurnier(i) {
   const tu = TURNIERE[i];
   T = { idx: i, tu, tasks: turnierAufgaben(tu), n: 0, fp: 0, verw: 0, abw: 0, tries: 0, log: [], t0: Date.now(), hoehe: 40 + 12 * i, busy: false,
-    baerBei: rand() < 0.45 ? R(1, tu.plaetze.length - 2) : -1 };
+    baerBei: R(1, tu.plaetze.length - 2), baerGelaufen: false };   // der Bär rennt genau einmal pro Runde durchs Bild (Easter Egg)
   $('bg').innerHTML = ORTE[tu.ort].bg(); $('boden').innerHTML = ORTE[tu.ort].boden(); $('reiter').innerHTML = reiterSvg(STAND.farbe, tu.farbe);
   $('baer').innerHTML = ''; $('baer').classList.add('hidden');
   setR(0, 0); setH(1150); $('ansage').textContent = '';
@@ -208,7 +208,10 @@ async function zeigeAufgabe(neu) {
   $('btnReiten').onclick = pruefen;
   $('aufgabe').querySelectorAll('input').forEach(x => x.addEventListener('keydown', e => { if (e.key === 'Enter') pruefen(); }));
   if (neu) { T.busy = true; await neuesHindernis(T.hoehe, T.tu.farbe); T.busy = false; }
-  if (T.n === T.baerBei) { T.baerBei = -1; setTimeout(() => { if (T && !$('vTurnier').classList.contains('hidden')) baerLauf(); }, R(4000, 15000)); }
+  if (T.n === T.baerBei) {
+    T.baerBei = -1; const runde = T;   // nur in DIESER Runde – startet man neu, verfällt der alte Auftritt
+    setTimeout(() => { if (T === runde && !runde.baerGelaufen && !$('vTurnier').classList.contains('hidden')) { runde.baerGelaufen = true; baerLauf(); } }, R(3000, 8000));
+  }
 }
 async function pruefen() {
   if (T.busy) return;
