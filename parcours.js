@@ -37,26 +37,26 @@ Object.assign(G, {
     while (s === t || s + t !== b - a || c === 0 || Math.abs(c) > 60);
     const B = a - b, C = -a * b - c, L0 = loeseGeordnet(1, B, C);
     return TQ({ title: 'Löse die Gleichung.', q: big(`(${KL(a)}) · (${KL(-b)}) = ${zf(c)}`), parts: [wahlWeg(L0.weg), menge(L0.roots)],
-      hint: 'Multipliziere zuerst aus und bringe alles auf eine Seite. Achtung: Der Satz vom Nullprodukt gilt nur, wenn rechts 0 steht!',
+      hint: ['① Multipliziere die Klammern aus.', '② Bring alles auf eine Seite. Rechts steht 0.', '③ Schau dir die Steine an.', 'Achtung: Der Satz vom Nullprodukt gilt nur, wenn rechts 0 steht!'],
       sol: [`(${KL(a)}) · (${KL(-b)}) = ${zf(c)}`, `${X2('x')}${glied(-b, 'x', false)}${glied(a, 'x', false)} ${MI} ${a * b} = ${zf(c)}`, `${poly([1, X2('x')], [B, 'x'], [-a * b, ''])} = ${zf(c)}${U(op(c))}`, ...L0.lines] });
   },
   binomWeg() {   // (x + p)² − 2px = d → das Mittelstück fällt weg → Wurzel
     const p = R(2, 7) * sgn(), k = R(2, 9), d = k * k + p * p;
     return TQ({ title: 'Löse die Gleichung.', q: big(`(${KL(p)})<sup>2</sup> ${p > 0 ? MI : '+'} ${2 * Math.abs(p)}x = ${d}`), parts: [wahlWeg(0), menge([-k, k])],
-      hint: 'Löse die Klammer mit der binomischen Formel auf und fasse zusammen. Welche Steine bleiben übrig?',
+      hint: ['① Löse die Klammer mit der binomischen Formel auf.', '② Fasse zusammen.', '③ Welche Steine bleiben übrig?'],
       sol: [`${poly([1, X2('x')], [2 * p, 'x'], [p * p, ''])} ${p > 0 ? MI : '+'} ${2 * Math.abs(p)}x = ${d}`, `${X2('x')} + ${p * p} = ${d}${U(MI + ' ' + p * p)}`, `${X2('x')} = ${k * k}`, `Fall 1: x = ${k}`, `Fall 2: x = ${MI}${k}`, Lm([-k, k])] });
   },
   klammer2x() {   // (2x + p)² = k²
     const p = (2 * R(0, 4) + 1) * sgn(), k = 2 * R(1, 5) + 1;
     const r1 = (k - p) / 2, r2 = (-k - p) / 2, L2 = `2x${glied(p, '', false)}`;
     return TQ({ title: 'Löse die Gleichung.', q: big(`(${L2})<sup>2</sup> = ${k * k}`), parts: [wahlWeg(0), menge([r1, r2])],
-      hint: `Lass die Klammer stehen und ziehe die Wurzel. In jedem Fall erst ${op(p)}, dann durch 2 teilen.`,
+      hint: ['① Lass die Klammer stehen und ziehe die Wurzel.', '② Rechne in jedem Fall:', `${op(p).replace(' ', '&nbsp;')} auf beiden Seiten`, 'dann durch 2 teilen'],
       sol: [`Fall 1: ${L2} = ${k}${U(op(p))}`, `2x = ${zf(k - p)}${U(': 2')}`, `x = ${zf(r1)}`, `Fall 2: ${L2} = ${MI}${k}${U(op(p))}`, `2x = ${zf(-k - p)}${U(': 2')}`, `x = ${zf(r2)}`, Lm([r1, r2])] });
   },
   ordNullAus() {   // x · (x − m) = n·x
     let m, n; do { m = R(1, 9) * sgn(); n = R(1, 9) * sgn(); } while (m + n === 0);
     return TQ({ title: 'Löse die Gleichung.', q: big(`x · (${KL(-m)}) = ${glied(n, "x", true)}`), parts: [wahlWeg(1), menge([0, m + n])],
-      hint: 'Multipliziere aus und bringe alles auf eine Seite. Nie durch x teilen!',
+      hint: ['① Multipliziere die Klammer aus.', '② Bring alles auf eine Seite.', '③ Klammere x aus.', 'Teile nie durch x!'],
       sol: [`${poly([1, X2('x')], [-m, 'x'])} = ${glied(n, "x", true)}${U(op(n, 'x'))}`, `${poly([1, X2('x')], [-(m + n), 'x'])} = 0`, `x · (${KL(-(m + n))}) = 0`, 'Fall 1: x = 0', `Fall 2: ${KL(-(m + n))} = 0${U(op(-(m + n)))}`, `x = ${zf(m + n)}`, Lm([0, m + n])] });
   },
   ergaenzA() {   // a·x² + a·b·x = a·q → erst durch a teilen
@@ -64,7 +64,7 @@ Object.assign(G, {
     const a = pick([2, 3]), b = -(s + t), q = -s * t, h = b / 2, H = Math.abs(h), R2 = h * h + q;
     return TQ({ title: 'Löse die Gleichung.', q: big(`${a}${X2('x')}${glied(a * b, 'x', false)} = ${a * q}`), parts: [wahlWeg(3),
       { k: 'num', frage: 'Teile zuerst durch die Zahl vor x². Welche Zahl ist dann die Ecke?', pre: 'Ecke:', ans: h * h }, menge([s, t])],
-      hint: `Teile zuerst die ganze Gleichung durch ${a}. Dann alles auf eine Seite, Ecke ergänzen und gleich wieder abziehen.`,
+      hint: [`① Teile die ganze Gleichung durch ${a}.`, '② Bring alles auf eine Seite.', '③ Ergänze die Ecke und ziehe sie gleich wieder ab.'],
       sol: [`${a}${X2('x')}${glied(a * b, 'x', false)} = ${a * q}${U(': ' + a)}`, `${poly([1, X2('x')], [b, 'x'])} = ${q}${U(MI + ' ' + q)}`, `${poly([1, X2('x')], [b, 'x'], [-q, ''])} = 0`, `Ecke: ${H} · ${H} = ${H * H}`,
         `${poly([1, X2('x')], [b, 'x'])} + ${H * H} ${MI} ${H * H} ${MI} ${q} = 0`, `(${KL(h)})<sup>2</sup> ${MI} ${R2} = 0${U('+ ' + R2)}`, `(${KL(h)})<sup>2</sup> = ${R2}`, ...zweiFaelle(h, Math.sqrt(R2)), Lm([s, t])] });
   },
@@ -72,21 +72,21 @@ Object.assign(G, {
     let s, t; do { s = R(1, 8) * sgn(); t = R(1, 8) * sgn(); } while (s === t || (s + t) % 2 !== 0 || (s * t) % 2 !== 0 || s + t === 0);
     const b = -(s + t) / 2, c = s * t / 2;
     return TQ({ title: 'Löse die Gleichung.', q: big(`0,5${X2('x')}${glied(b, 'x', false)}${glied(c, '', false)} = 0`), parts: [wahlWeg(3), menge([s, t])],
-      hint: 'Hier ist a = 0,5. Tipp: Du kannst auch zuerst die ganze Gleichung mal 2 nehmen.', sol: [...abcWeg(0.5, b, c)] });
+      hint: ['Hier ist a&nbsp;=&nbsp;0,5.', 'Du kannst auch zuerst die ganze Gleichung mal 2 nehmen.'], sol: [...abcWeg(0.5, b, c)] });
   },
   paramC() {   // genau eine Lösung
     const p = R(2, 9) * sgn(), b = 2 * p;
     return TQ({ title: 'Nachdenken', q: `<p>Für welche Zahl c hat die Gleichung</p>${big(`${poly([1, X2('x')], [b, 'x'])} + c = 0`)}<p>genau <b>eine</b> Lösung?</p>`,
-      parts: [{ k: 'num', frage: 'Welche Zahl ist c?', pre: 'c =', ans: p * p }, { k: 'num', frage: 'Wie heißt dann die Lösung?', pre: 'x =', ans: -p }],
-      hint: 'Genau eine Lösung heißt: D = 0. Oder: Die linke Seite ist eine binomische Formel – welche Zahl fehlt als Ecke?',
+      parts: [{ k: 'num', frage: 'Bestimme die Zahl c.', pre: 'c =', ans: p * p }, { k: 'num', frage: 'Löse die Gleichung mit diesem c. Gib die Lösung an.', pre: 'x =', ans: -p }],
+      hint: ['Genau eine Lösung heißt: D&nbsp;=&nbsp;0.', 'Oder anders gedacht:', 'Die linke Seite ist eine binomische Formel.', 'Welche Zahl fehlt als Ecke?'],
       sol: [`D = ${pk(b)}<sup>2</sup> ${MI} 4 · 1 · c`, `D = ${b * b} ${MI} 4c`, `${b * b} ${MI} 4c = 0${U('+ 4c')}`, `${b * b} = 4c${U(': 4')}`, `c = ${p * p}`, `(${KL(p)})<sup>2</sup> = 0`, `x = ${zf(-p)}`] });
   },
   rueckwaerts() {   // (x + a)² = b mit gegebenen Lösungen
     let s, t; do { s = R(-9, 9); t = R(-9, 9); } while (s === t || (s + t) % 2 !== 0);
     const a = -(s + t) / 2, b = ((s - t) / 2) ** 2;
     return TQ({ title: 'Rückwärts denken', q: `<p>Eine Gleichung der Form</p>${big('(x + a)<sup>2</sup> = b')}<p>hat die Lösungen <b>${zf(Math.min(s, t))}</b> und <b>${zf(Math.max(s, t))}</b>. Wie groß sind a und b?</p>`,
-      parts: [{ k: 'num', frage: 'Welche Zahl ist a?', pre: 'a =', ans: a }, { k: 'num', frage: 'Welche Zahl ist b?', pre: 'b =', ans: b }],
-      hint: 'Die Mitte zwischen den beiden Lösungen ist −a. Der Abstand von der Mitte zu einer Lösung ist √b.',
+      parts: [{ k: 'num', frage: 'Bestimme die Zahl a.', pre: 'a =', ans: a }, { k: 'num', frage: 'Bestimme die Zahl b.', pre: 'b =', ans: b }],
+      hint: ['Die Mitte zwischen den beiden Lösungen ist −a.', 'Der Abstand von der Mitte zu einer Lösung ist √b.'],
       sol: [`Mitte: ${frac(`${zf(s)} + ${pk(t)}`, '2')} = ${zf(-a)}`, `a = ${zf(a)}`, `Abstand zur Mitte: ${fmt(Math.abs(s - t) / 2)}`, `b = ${fmt(Math.abs(s - t) / 2)} · ${fmt(Math.abs(s - t) / 2)}`, `b = ${b}`, `(${KL(a)})<sup>2</sup> = ${b}`] });
   },
   flaecheZwei() {   // quadratisches Feld wird verlängert UND verbreitert
@@ -94,19 +94,19 @@ Object.assign(G, {
     const A = (x + d1) * (x + d2);
     const richtig = `(x + ${d1}) · (x + ${d2}) = ${A}`, opts = shuffle([richtig, `${X2('x')} + ${d1} + ${d2} = ${A}`, `(x + ${d1 + d2})<sup>2</sup> = ${A}`, `x · (x + ${d1 + d2}) = ${A}`]);
     const B = d1 + d2, C = d1 * d2 - A, L0 = loeseGeordnet(1, B, C);
-    return TQ({ title: 'Flächenaufgabe', q: `<p>Ein quadratisches Aufwärmfeld (Seite x) wird um ${d1} m verlängert und um ${d2} m verbreitert. Das neue Feld ist ${A} m² groß.</p>`,
-      parts: [{ k: 'wahl', frage: 'Welche Gleichung passt?', opts, ans: opts.indexOf(richtig) }, wahlWeg(L0.weg), { k: 'num', frage: 'Wie lang war eine Seite des alten Felds?', pre: 'x =', post: 'm', ans: x }],
-      hint: `Neue Länge x + ${d1}, neue Breite x + ${d2}. Ausmultiplizieren, alles auf eine Seite. Eine Länge ist nie negativ.`,
-      sol: [richtig, `${X2('x')}${glied(d2, 'x', false)}${glied(d1, 'x', false)} + ${d1 * d2} = ${A}`, `${poly([1, X2('x')], [B, 'x'], [d1 * d2, ''])} = ${A}${U(MI + ' ' + A)}`, ...L0.lines.slice(0, -1), `Nur ${x} ist eine Länge: Das alte Feld hatte die Seite ${x} m.`] });
+    return TQ({ title: 'Flächenaufgabe', q: `<p>Ein quadratisches Aufwärmfeld (Seite x) wird um ${d1}&nbsp;m verlängert und um ${d2}&nbsp;m verbreitert. Das neue Feld ist ${A}&nbsp;m² groß.</p>`,
+      parts: [{ k: 'wahl', frage: 'Wähle die Gleichung, die zum Aufwärmfeld passt.', opts, ans: opts.indexOf(richtig) }, wahlWeg(L0.weg), { k: 'num', frage: 'Berechne, wie lang eine Seite des alten Felds war.', pre: 'x =', post: 'm', ans: x }],
+      hint: [`Neue Länge: x&nbsp;+&nbsp;${d1}`, `Neue Breite: x&nbsp;+&nbsp;${d2}`, '① Multipliziere aus.', '② Bring alles auf eine Seite.', 'Eine Länge ist nie negativ.'],
+      sol: [richtig, `${X2('x')}${glied(d2, 'x', false)}${glied(d1, 'x', false)} + ${d1 * d2} = ${A}`, `${poly([1, X2('x')], [B, 'x'], [d1 * d2, ''])} = ${A}${U(MI + ' ' + A)}`, ...L0.lines.slice(0, -1), `Nur ${x} ist eine Länge.`, `Das alte Feld hatte die Seite ${x}&nbsp;m.`] });
   },
   umfangFlaeche() {   // Absperrband: Umfang und Fläche bekannt
     let w, h; do { w = R(2, 12); h = R(3, 14); } while (w >= h);
     const U2 = w + h, A = w * h;
     const richtig = `x · (${U2} ${MI} x) = ${A}`, opts = shuffle([richtig, `x · (${2 * U2} ${MI} x) = ${A}`, `2x + 2 · (${U2} ${MI} x) = ${A}`, `${X2('x')} = ${A}`]);
-    return TQ({ title: 'Flächenaufgabe', q: `<p>Mit ${2 * U2} m Absperrband wird ein Rechteck abgesteckt, das ${A} m² groß ist. Eine Seite heißt x.</p>`,
-      parts: [{ k: 'wahl', frage: 'Welche Gleichung passt?', opts, ans: opts.indexOf(richtig) }, wahlWeg(3), { k: 'menge', frage: 'Gib beide Seitenlängen in m an.', ans: [w, h] }],
-      hint: `Länge + Breite ist die Hälfte des Bands: ${U2} m. Ist eine Seite x, ist die andere ${U2} − x.`,
-      sol: [`Länge + Breite = ${U2}`, richtig, `${U2}x ${MI} ${X2('x')} = ${A}${U(`+ ${X2('x')} ${MI} ${U2}x`)}`, `0 = ${poly([1, X2('x')], [-U2, 'x'], [A, ''])}`, ...loeseGeordnet(1, -U2, A).lines.slice(0, -1), `Das Rechteck ist ${w} m breit und ${h} m lang.`] });
+    return TQ({ title: 'Flächenaufgabe', q: `<p>Mit ${2 * U2}&nbsp;m Absperrband wird ein Rechteck abgesteckt, das ${A}&nbsp;m² groß ist. Eine Seite heißt x.</p>`,
+      parts: [{ k: 'wahl', frage: 'Wähle die Gleichung, die zum Rechteck passt.', opts, ans: opts.indexOf(richtig) }, wahlWeg(3), { k: 'menge', frage: 'Berechne beide Seitenlängen des Rechtecks (in m).', ans: [w, h] }],
+      hint: [`Länge + Breite = die Hälfte des Bands = ${U2}&nbsp;m`, 'Eine Seite: x', `Andere Seite: ${U2}&nbsp;−&nbsp;x`],
+      sol: [`Länge + Breite = ${U2}`, richtig, `${U2}x ${MI} ${X2('x')} = ${A}${U(`+ ${X2('x')} ${MI} ${U2}x`)}`, `0 = ${poly([1, X2('x')], [-U2, 'x'], [A, ''])}`, ...loeseGeordnet(1, -U2, A).lines.slice(0, -1), `Das Rechteck ist ${w}&nbsp;m breit.`, `Es ist ${h}&nbsp;m lang.`] });
   },
 });
 

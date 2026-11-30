@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gleichungs-Parcours – Hobby Horsing am Schloss</title>
-<link rel="stylesheet" href="basis.css?v=20261130c">
-<link rel="stylesheet" href="parcours.css?v=20261130c">
+<link rel="stylesheet" href="basis.css?v=20261130d">
+<link rel="stylesheet" href="parcours.css?v=20261130d">
 </head>
 <body>
 <main>
@@ -68,9 +68,9 @@
 <span class="credit">Idee nach dem <a href="https://manuelhuebschle.codeberg.page/binom%20hobby%20horsing.html" target="_blank" rel="noopener">Binom-Parcours</a> von Manuel Hübschle</span></footer>
 </main>
 
-<script src="aufgaben.js?v=20261130c"></script>
-<script src="parcours.js?v=20261130c"></script>
-<script src="szenen.js?v=20261130c"></script>
+<script src="aufgaben.js?v=20261130d"></script>
+<script src="parcours.js?v=20261130d"></script>
+<script src="szenen.js?v=20261130d"></script>
 <script>
 "use strict";
 const SKEY = 'gleichparcours.stand';
@@ -232,7 +232,7 @@ async function pruefen() {
     const wegFalsch = t.parts.some((p, i) => p.weg && r[i] === false);
     ansage('Verweigerung!', '#c0392b');
     $('fb').innerHTML = `<div class="fb bad">🐴 Verweigerung! (+4 Fehlerpunkte) ${r.map((x, i) => `${NUMS[i]} ${x ? '✓' : '✗'}`).join(' &nbsp; ')} – verbessere die rot markierten Teile und reite noch einmal an.${wegFalsch ? ' <b>Der Lösungsweg war nicht der geschickteste – schau auf die Landkarte.</b>' : ''}</div>
-      <div class="fb hint">💡 ${t.hint}${t.parts.some(p => p.weg) ? LANDKARTE : ''}</div>`;
+      <div class="fb hint">💡 ${tippHtml(t.hint)}${t.parts.some(p => p.weg) ? LANDKARTE : ''}</div>`;
     await verweigerung();
     T.busy = false; $('btnReiten').disabled = false;
   } else {
