@@ -156,6 +156,10 @@ function reiterSvg(farbe = 'braun', shirt = '#1f6fa8', fig = 'w', haar = 'braun'
     <path d="M-6 4 Q -12 -14 -2 -28 Q 4 -20 2 -6 Z" fill="${mähne}"/><path d="M2 -28 L 6 -40 L 12 -28 Z" fill="${fell}" stroke="#00000030"/>
     <circle cx="22" cy="-18" r="2.6" fill="#111"/><path d="M38 -10 Q 34 -4 28 -6" stroke="#00000060" fill="none"/>
     <path d="M8 -12 L 36 -2" stroke="#c0392b" stroke-width="2.5"/>
+    <path class="traene t1" d="M21 -15 q -5 8 0 11 q 5 -3 0 -11" fill="#3a9ad9" stroke="#1f6fa8" stroke-width="1"/>
+    <path class="traene t2" d="M25 -15 q -5 8 0 11 q 5 -3 0 -11" fill="#3a9ad9" stroke="#1f6fa8" stroke-width="1"/>
+    <g class="schluchz"><path d="M44 -44 h 46 a 8 8 0 0 1 8 8 v 12 a 8 8 0 0 1 -8 8 h -34 l -10 8 l 2 -8 h -4 a 8 8 0 0 1 -8 -8 v -12 a 8 8 0 0 1 8 -8 z" fill="#fff" stroke="#1f4e79" stroke-width="1.5"/>
+      <text x="67" y="-26" text-anchor="middle" font-size="13" font-weight="700" fill="#1f4e79" font-family="system-ui,sans-serif">Buhuu!</text></g>
   </g>`;
 }
 

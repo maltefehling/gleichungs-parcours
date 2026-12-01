@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gleichungs-Parcours – Hobby Horsing am Schloss</title>
-<link rel="stylesheet" href="basis.css?v=20261201a">
-<link rel="stylesheet" href="parcours.css?v=20261201a">
+<link rel="stylesheet" href="basis.css?v=20261201c">
+<link rel="stylesheet" href="parcours.css?v=20261201c">
 </head>
 <body>
 <main>
@@ -70,9 +70,9 @@
 <span class="credit">Idee nach dem <a href="https://manuelhuebschle.codeberg.page/binom%20hobby%20horsing.html" target="_blank" rel="noopener">Binom-Parcours</a> von Manuel Hübschle</span></footer>
 </main>
 
-<script src="aufgaben.js?v=20261201a"></script>
-<script src="parcours.js?v=20261201a"></script>
-<script src="szenen.js?v=20261201a"></script>
+<script src="aufgaben.js?v=20261201c"></script>
+<script src="parcours.js?v=20261201c"></script>
+<script src="szenen.js?v=20261201c"></script>
 <script>
 "use strict";
 const SKEY = 'gleichparcours.stand';
@@ -162,14 +162,24 @@ async function neuesHindernis(hoehe, farbe) {
 async function sprung(abwurf = false) {
   laeuft(true);
   const start = hx, ende = -200, dauer = 1500;
-  let gesprungen = false;
+  let gesprungen = false, sturz = false;
   await tween(dauer, p => {
     const x = start + (ende - start) * p; setH(x);
     const d = (x + 40) - RX;   // Mitte des Hindernisses relativ zum Reiter
-    if (Math.abs(d) < 120) { const q = 1 - (d / 120) ** 2; setR(-q * (60 + T.hoehe), -8 * q); gesprungen = true; } else setR(0, 0);
-    if (abwurf && gesprungen && d < 0) { const s = $('hindernis').querySelector('.s1'); if (s && !s.dataset.f) { s.dataset.f = 1; s.classList.add('faellt'); } }
+    const hoch = Math.abs(d) < 120 ? -(1 - (d / 120) ** 2) * (60 + T.hoehe) : 0;
+    if (abwurf && gesprungen && d < 0) {   // Abwurf: Stange fällt, Reiter kippt nach vorn und landet im Sand
+      const s = $('hindernis').querySelector('.s1'); if (s && !s.dataset.f) { s.dataset.f = 1; s.classList.add('faellt'); }
+      if (!sturz) { sturz = true; laeuft(false); }
+      const k = Math.min(1, -d / 90); setR(hoch * (1 - k), 85 * k);
+    } else if (Math.abs(d) < 120) { setR(hoch, -8 * (1 - (d / 120) ** 2)); gesprungen = true; } else setR(0, 0);
   });
-  setR(0, 0); laeuft(false);
+  laeuft(false);
+  if (sturz) {   // kurz liegen bleiben, aufstehen – dann weint das Pferd
+    await warte(700);
+    await tween(500, p => setR(0, 85 * (1 - p)));
+    $('szene').classList.add('heult');
+  }
+  setR(0, 0);
 }
 async function verweigerung() {
   laeuft(true);
@@ -196,7 +206,7 @@ function starteTurnier(i) {
     baerBei: R(1, tu.plaetze.length - 2), baerGelaufen: false };   // der Bär rennt genau einmal pro Runde durchs Bild (Easter Egg)
   $('bg').innerHTML = ORTE[tu.ort].bg(); $('boden').innerHTML = ORTE[tu.ort].boden(); $('reiter').innerHTML = reiterSvg(STAND.farbe, tu.farbe, STAND.fig, STAND.haar);
   $('baer').innerHTML = ''; $('baer').classList.add('hidden');
-  setR(0, 0); setH(1150); $('ansage').textContent = '';
+  setR(0, 0); setH(1150); $('ansage').textContent = ''; $('szene').classList.remove('heult');
   $('hTurnier').textContent = `${tu.name} ${tu.niveau}`;
   show('vTurnier');
   zeigeAufgabe(true);
@@ -245,9 +255,10 @@ async function pruefen() {
     T.fp += 4; T.abw++; hud();
     T.log.push({ t, a: T.erste, ok: 'Abwurf' });
     sperren(); ansage('Abwurf!', '#c0392b');
-    $('fb').innerHTML = `<div class="fb bad">Abwurf (+4 Fehlerpunkte). Richtig ist:<br><b>${correctText(t)}</b>${sol}</div><div class="btns"><button class="primary" id="btnWeiter">Weiter reiten ➜</button></div>`;
-    T.busy = false;
-    $('btnWeiter').onclick = async () => { if (T.busy) return; T.busy = true; $('btnWeiter').disabled = true; await sprung(true); weiter(); };
+    $('fb').innerHTML = `<div class="fb bad">Abwurf (+4 Fehlerpunkte). Richtig ist:<br><b>${correctText(t)}</b>${sol}</div><div class="btns"><button class="primary" id="btnWeiter" disabled>Weiter reiten ➜</button></div>`;
+    await sprung(true);
+    T.busy = false; $('btnWeiter').disabled = false;
+    $('btnWeiter').onclick = () => { if (T.busy) return; $('szene').classList.remove('heult'); weiter(); };
   }
 }
 function sperren() { $('aufgabe').querySelectorAll('input,.opt,#btnReiten').forEach(x => x.disabled = true); }
