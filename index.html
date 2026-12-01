@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gleichungs-Parcours – Hobby Horsing am Schloss</title>
-<link rel="stylesheet" href="basis.css?v=20261130d">
-<link rel="stylesheet" href="parcours.css?v=20261130d">
+<link rel="stylesheet" href="basis.css?v=20261201a">
+<link rel="stylesheet" href="parcours.css?v=20261201a">
 </head>
 <body>
 <main>
@@ -15,13 +15,15 @@
   <h1>🐴 Gleichungs-Parcours</h1>
   <p class="muted" style="margin-top:0">Hobby Horsing am Schloss · quadratische Gleichungen · vier Turniere vom Hofturnier bis zum Großen Preis</p>
   <div class="card">
-    <h2 style="margin-top:0">Dein Steckenpferd</h2>
+    <h2 style="margin-top:0">Dein Steckenpferd und du</h2>
     <div class="pferdwahl">
       <svg viewBox="-70 -150 150 160" class="pferdvorschau" id="pfVorschau" aria-hidden="true"></svg>
       <div style="flex:1;min-width:230px">
         <label for="inName">Name deines Pferdes (freiwillig)</label>
         <input id="inName" class="field" maxlength="24" placeholder="z. B. Wirbelwind" autocomplete="off">
-        <div class="farben" id="farben"></div>
+        <div class="wahlzeile"><b>Pferd:</b><div class="farben" id="farben"></div></div>
+        <div class="wahlzeile"><b>Reiter:</b><div class="farben" id="figuren"></div></div>
+        <div class="wahlzeile"><b>Haare:</b><div class="farben" id="haare"></div></div>
       </div>
     </div>
   </div>
@@ -68,15 +70,15 @@
 <span class="credit">Idee nach dem <a href="https://manuelhuebschle.codeberg.page/binom%20hobby%20horsing.html" target="_blank" rel="noopener">Binom-Parcours</a> von Manuel Hübschle</span></footer>
 </main>
 
-<script src="aufgaben.js?v=20261130d"></script>
-<script src="parcours.js?v=20261130d"></script>
-<script src="szenen.js?v=20261130d"></script>
+<script src="aufgaben.js?v=20261201a"></script>
+<script src="parcours.js?v=20261201a"></script>
+<script src="szenen.js?v=20261201a"></script>
 <script>
 "use strict";
 const SKEY = 'gleichparcours.stand';
 const LEHRER = /[?&]alle\b/.test(location.search);
 const store = { get() { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } }, set(v) { try { localStorage.setItem(SKEY, JSON.stringify(v)); } catch (e) {} } };
-let STAND = Object.assign({ name: '', farbe: 'braun', best: {} }, store.get());
+let STAND = Object.assign({ name: '', farbe: 'braun', fig: 'w', haar: 'braun', best: {} }, store.get());
 const save = () => store.set(STAND);
 const MEDAILLE = fp => fp <= 4 ? 'gold' : fp <= 12 ? 'silber' : fp <= 20 ? 'bronze' : null;
 const MED_TXT = { gold: '🥇 Gold', silber: '🥈 Silber', bronze: '🥉 Bronze' };
@@ -87,9 +89,13 @@ function show(v) { ['vStart', 'vTurnier', 'vErgebnis'].forEach(x => $(x).classLi
 /* ================= START ================= */
 function renderStart() {
   $('inName').value = STAND.name || '';
-  $('pfVorschau').innerHTML = reiterSvg(STAND.farbe);
+  $('pfVorschau').innerHTML = reiterSvg(STAND.farbe, '#1f6fa8', STAND.fig, STAND.haar);
   $('farben').innerHTML = Object.keys(PFERDE).map(f => `<button class="farbe ${f === STAND.farbe ? 'sel' : ''}" data-f="${f}"><span style="background:${PFERDE[f][0]}"></span>${{ braun: 'Brauner', rappe: 'Rappe', schimmel: 'Schimmel', fuchs: 'Fuchs' }[f]}</button>`).join('');
   $('farben').querySelectorAll('button').forEach(b => b.onclick = () => { STAND.farbe = b.dataset.f; save(); renderStart(); });
+  $('figuren').innerHTML = [['w', 'Mädchen'], ['m', 'Junge']].map(([f, t]) => `<button class="farbe ${f === STAND.fig ? 'sel' : ''}" data-g="${f}">${t}</button>`).join('');
+  $('figuren').querySelectorAll('button').forEach(b => b.onclick = () => { STAND.fig = b.dataset.g; save(); renderStart(); });
+  $('haare').innerHTML = Object.keys(HAARE).map(h => `<button class="farbe ${h === STAND.haar ? 'sel' : ''}" data-h="${h}"><span style="background:${HAARE[h]}"></span>${{ blond: 'blond', braun: 'braun', schwarz: 'schwarz', rot: 'rot' }[h]}</button>`).join('');
+  $('haare').querySelectorAll('button').forEach(b => b.onclick = () => { STAND.haar = b.dataset.h; save(); renderStart(); });
   $('kalender').innerHTML = (LEHRER ? '<div class="fb warn">Lehrkraft-Modus: alle Turniere sind offen.</div>' : '') + TURNIERE.map((tu, i) => {
     const b = STAND.best[tu.id], auf = offen(i);
     return `<div class="turnier ${auf ? '' : 'zu'}" style="--tf:${tu.farbe}">
@@ -188,7 +194,7 @@ function starteTurnier(i) {
   const tu = TURNIERE[i];
   T = { idx: i, tu, tasks: turnierAufgaben(tu), n: 0, fp: 0, verw: 0, abw: 0, tries: 0, log: [], t0: Date.now(), hoehe: 40 + 12 * i, busy: false,
     baerBei: R(1, tu.plaetze.length - 2), baerGelaufen: false };   // der Bär rennt genau einmal pro Runde durchs Bild (Easter Egg)
-  $('bg').innerHTML = ORTE[tu.ort].bg(); $('boden').innerHTML = ORTE[tu.ort].boden(); $('reiter').innerHTML = reiterSvg(STAND.farbe, tu.farbe);
+  $('bg').innerHTML = ORTE[tu.ort].bg(); $('boden').innerHTML = ORTE[tu.ort].boden(); $('reiter').innerHTML = reiterSvg(STAND.farbe, tu.farbe, STAND.fig, STAND.haar);
   $('baer').innerHTML = ''; $('baer').classList.add('hidden');
   setR(0, 0); setH(1150); $('ansage').textContent = '';
   $('hTurnier').textContent = `${tu.name} ${tu.niveau}`;

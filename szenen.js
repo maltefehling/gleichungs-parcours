@@ -131,15 +131,25 @@ const ORTE = {
   altehalle: { name: 'Alte Sporthalle', bg: szeneAlteHalle, boden: bodenAlteHalle },
 };
 
-/* ---------- Reiterin mit Steckenpferd (Füße bei y = 0) ---------- */
+/* ---------- Reiter/Reiterin mit Steckenpferd (Füße bei y = 0) ---------- */
 const PFERDE = { braun: ['#8b5a2b', '#3b2412'], rappe: ['#2b2b2b', '#111'], schimmel: ['#f2efe8', '#b9b2a4'], fuchs: ['#c8642b', '#f1d9a8'] };
-function reiterSvg(farbe = 'braun', shirt = '#1f6fa8') {
+const HAARE = { blond: '#e2c068', braun: '#5a3a22', schwarz: '#1d1a18', rot: '#b5482a' };
+function haarSvg(fig = 'w', haar = 'braun') {
+  const c = HAARE[haar] || HAARE.braun;
+  if (fig === 'm')   // kurze Haare
+    return `<path d="M-14 -112 Q -15 -130 0 -129 Q 15 -129 14 -113 L 11 -118 Q 6 -121 2 -119 Q -4 -123 -9 -118 Z" fill="${c}"/>`;
+  // längere Haare + Pferdeschwanz nach hinten
+  return `<path class="zopf" d="M-11 -120 Q -30 -118 -30 -98 Q -24 -104 -20 -102 Q -24 -112 -11 -114 Z" fill="${c}"/>
+    <path d="M-14 -104 Q -18 -132 2 -129 Q 17 -127 14 -110 L 11 -117 Q 0 -124 -10 -114 Q -11 -108 -14 -104 Z" fill="${c}"/>
+    <circle cx="-12" cy="-117" r="2.4" fill="#c0392b"/>`;
+}
+function reiterSvg(farbe = 'braun', shirt = '#1f6fa8', fig = 'w', haar = 'braun') {
   const [fell, mähne] = PFERDE[farbe] || PFERDE.braun;
   return `<g class="beine"><line class="bein b1" x1="0" y1="-48" x2="-8" y2="0" stroke="#253445" stroke-width="9" stroke-linecap="round"/>
     <line class="bein b2" x1="0" y1="-48" x2="10" y2="0" stroke="#2f4256" stroke-width="9" stroke-linecap="round"/></g>
   <line x1="-46" y1="-4" x2="52" y2="-58" stroke="#a7825a" stroke-width="5" stroke-linecap="round"/>
   <rect x="-12" y="-98" width="24" height="54" rx="10" fill="${shirt}"/>
-  <circle cx="0" cy="-112" r="14" fill="#f1c9a5"/><path d="M-14 -114 Q -12 -132 4 -128 Q 16 -126 14 -110 L 12 -116 Q 0 -124 -14 -114" fill="#5a3a22"/>
+  <circle cx="0" cy="-112" r="14" fill="#f1c9a5"/>${haarSvg(fig, haar)}<circle cx="7" cy="-113" r="1.6" fill="#222"/>
   <line x1="6" y1="-88" x2="34" y2="-66" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/>
   <g transform="translate(52,-58)">
     <path d="M-6 6 Q -4 -26 14 -30 Q 34 -30 42 -14 Q 46 -4 36 0 Q 22 2 12 -6 Q 8 4 4 10 Z" fill="${fell}" stroke="#00000030"/>

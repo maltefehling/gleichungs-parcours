@@ -63,3 +63,4 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:18px 0 8px}
 .credit{font-size:.72rem;opacity:.75}
 .credit a{color:inherit}
 @media (max-width:600px){#ansage{font-size:60px}}
+.wahlzeile{display:flex;align-items:center;gap:10px;margin-top:10px}.wahlzeile>b{min-width:4.2em}.wahlzeile .farben{margin-top:0}
